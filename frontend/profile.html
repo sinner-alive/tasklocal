@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — TaskLocal</title>
+  <script>if (!localStorage.getItem("token")) window.location.replace("index.html");</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.72);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 2rem;
+      width: 100%; max-width: 430px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.25s var(--ease);
+      position: relative; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+    .modal h3 { margin-bottom: 1.3rem; font-size: 1.05rem; }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px;
+      background: var(--bg-3); border: 1px solid var(--border);
+      border-radius: 50%; width: 28px; height: 28px; padding: 0;
+      color: var(--text-2); font-size: 0.78rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { color: var(--text); transform: none; box-shadow: none; }
+
+    .review-card { background: var(--bg-3); border: 1px solid var(--border); border-radius: var(--r); padding: 1rem 1.15rem; margin-bottom: 9px; }
+    .review-stars { display: flex; gap: 2px; margin-bottom: 5px; }
+    .review-stars i { font-size: 0.7rem; color: var(--warning); }
+    .review-text { font-size: 0.84rem; color: var(--text-2); line-height: 1.6; margin-bottom: 7px; }
+    .review-meta { font-size: 0.7rem; color: var(--text-3); }
+
+    .my-job-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
+      cursor: pointer; transition: opacity var(--t-fast);
+    }
+    .my-job-item:last-child { border-bottom: none; }
+    .my-job-item:hover { opacity: 0.72; }
+    .my-job-thumb {
+      width: 46px; height: 46px; border-radius: var(--r-sm);
+      background: var(--bg-3); object-fit: cover; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-3); font-size: 1rem; border: 1px solid var(--border);
+    }
+    .my-job-info { flex: 1; min-width: 0; }
+    .my-job-title { font-size: 0.86rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .my-job-sub { font-size: 0.73rem; color: var(--text-3); margin-top: 2px; }
+
+    /* Profile picture upload area */
+    .profile-pic-upload {
+      position: relative;
+      display: inline-block;
+    }
+    .profile-pic-upload input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+      width: 100%; height: 100%; border: none; background: transparent;
+      margin: 0; padding: 0;
+    }
+    .profile-pic-edit-btn {
+      position: absolute; bottom: 2px; right: 2px;
+      width: 24px; height: 24px;
+      background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.58rem; color: #fff; border: 2px solid var(--bg-2);
+      cursor: pointer; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="progressBar" id="progressBar"></div>
+
+  <nav class="navbar">
+    <div class="logo" onclick="window.location='dashboard.html'">
+      <div class="logo-icon"><span class="logo-text-joined">TL</span></div>
+      <div class="logo-text">
+        <span class="tl-name">Task<span>Local</span></span>
+        <span class="tl-tag">Hyperlocal · Verified</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="dashboard.html"><i class="fa-solid fa-house"></i> <span>Dashboard</span></a>
+      <a href="profile.html" class="activeNav"><i class="fa-solid fa-user"></i> <span>Profile</span></a>
+      <button onclick="toggleTheme()" class="themeBtn" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+    </div>
+  </nav>
+
+  <!-- PROFILE HERO -->
+  <div class="profile-hero">
+    <div class="profile-header">
+      <div class="profile-pic-upload">
+        <div class="avatar" id="avatarEl">?</div>
+        <div class="profile-pic-edit-btn"><i class="fa-solid fa-camera"></i></div>
+        <input type="file" accept="image/*" onchange="uploadProfilePic(this)">
+      </div>
+      <div class="profile-meta">
+        <h2 id="nameEl">—</h2>
+        <div class="meta-row">
+          <span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>
+          <span class="trust-score"><i class="fa-solid fa-star"></i> <span id="trustScoreEl">0.0</span></span>
+          <span class="tag" id="availabilityTag" style="font-size:0.7rem;">available</span>
+        </div>
+        <div class="trust-section">
+          <span class="trust-badge"><i class="fa-solid fa-shield-halved"></i> Aadhaar Verified</span>
+          <span class="trust-badge"><i class="fa-solid fa-location-dot"></i> <span id="locationBadge">—</span></span>
+          <span class="trust-badge"><i class="fa-solid fa-comments"></i> Active Member</span>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-self:flex-start;">
+        <button class="secondary" onclick="openEditModal()" style="font-size:0.82rem;padding:8px 15px;">
+          <i class="fa-solid fa-pen"></i> Edit Profile
+        </button>
+        <button onclick="logout()" class="danger-btn" style="font-size:0.82rem;padding:8px 15px;">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" style="max-width:860px;">
+
+    <!-- STATS -->
+    <div class="stat-grid">
+      <div class="stat-box"><span class="val" id="statsPosted">—</span><span class="lbl">Jobs Posted</span></div>
+      <div class="stat-box"><span class="val" id="statsCompleted">—</span><span class="lbl">Completed</span></div>
+      <div class="stat-box"><span class="val" id="statsRating">—</span><span class="lbl">Trust Score</span></div>
+      <div class="stat-box"><span class="val" id="statsMember">—</span><span class="lbl">Member Since</span></div>
+    </div>
+
+    <!-- ACCOUNT DETAILS -->
+    <div class="card">
+      <h2>Account Details</h2>
+      <div class="profile-detail-row">
+        <div class="detail-item">
+          <div class="di-icon"><i class="fa-solid fa-user"></i></div>
+          <div><div class="detail-label">Full Name</div><div class="detail-value" id="nameDetail">—</div></div>
+        </div>
+        <div class="detail-item">
+          <div class="di-icon"><i class="fa-solid fa-envelope"></i></div>
+          <div><div class="detail-label">Email Address</div><div class="detail-value" id="emailDetail">—</div></div>
+        </div>
+        <div class="detail-item">
+          <div class="di-icon"><i class="fa-solid fa-location-dot"></i></div>
+          <div><div class="detail-label">Location</div><div class="detail-value" id="locationDetail">—</div></div>
+        </div>
+        <div class="detail-item">
+          <div class="di-icon"><i class="fa-solid fa-briefcase"></i></div>
+          <div><div class="detail-label">Headline</div><div class="detail-value" id="headlineDetail">—</div></div>
+        </div>
+        <div class="detail-item">
+          <div class="di-icon"><i class="fa-regular fa-clock"></i></div>
+          <div><div class="detail-label">Availability</div><div class="detail-value" id="availabilityDetail">—</div></div>
+        </div>
+        <div class="detail-item">
+          <div class="di-icon"><i class="fa-solid fa-phone"></i></div>
+          <div><div class="detail-label">Phone</div><div class="detail-value" id="phoneDetail">—</div></div>
+        </div>
+        <div class="detail-item">
+          <div class="di-icon"><i class="fa-solid fa-wand-sparkles"></i></div>
+          <div><div class="detail-label">Skills</div><div class="detail-value" id="skillsDetail">—</div></div>
+        </div>
+        <div class="detail-item">
+          <div class="di-icon"><i class="fa-solid fa-map-pin"></i></div>
+          <div><div class="detail-label">Service Areas</div><div class="detail-value" id="serviceAreasDetail">—</div></div>
+        </div>
+        <div class="detail-item">
+          <div class="di-icon"><i class="fa-solid fa-align-left"></i></div>
+          <div><div class="detail-label">Bio</div><div class="detail-value" id="bioDetail">—</div></div>
+        </div>
+        <div class="detail-item">
+          <div class="di-icon" style="background:var(--success-subtle);border-color:rgba(0,214,143,0.14);">
+            <i class="fa-solid fa-shield-halved" style="color:var(--success);"></i>
+          </div>
+          <div>
+            <div class="detail-label">Verification</div>
+            <div class="detail-value"><span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Aadhaar Verified</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAVED JOBS -->
+    <div class="card" style="margin-top:1.2rem;">
+      <h2>Saved Jobs</h2>
+      <div id="savedJobsProfileList">
+        <div style="text-align:center;padding:2rem;color:var(--text-3);"><p style="font-size:0.83rem;">Loading saved jobs...</p></div>
+      </div>
+    </div>
+
+    <!-- WORK SNAPSHOT -->
+    <div class="card" style="margin-top:1.2rem;">
+      <h2>Work Snapshot</h2>
+      <div id="profileWorkList">
+        <div style="text-align:center;padding:2rem;color:var(--text-3);"><p style="font-size:0.83rem;">Loading work snapshot...</p></div>
+      </div>
+    </div>
+
+    <!-- MY POSTED JOBS -->
+    <div class="card" style="margin-top:1.2rem;">
+      <h2>My Posted Jobs</h2>
+      <div id="myJobsList">
+        <div style="text-align:center;padding:2rem;color:var(--text-3);">
+          <div style="width:22px;height:22px;border:2px solid var(--bg-4);border-top-color:var(--accent);border-radius:50%;animation:tlSpin 0.6s linear infinite;margin:0 auto 0.8rem;"></div>
+          <p style="font-size:0.83rem;">Loading your jobs...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="card" style="margin-top:1.2rem;margin-bottom:3rem;">
+      <h2>Reviews & Ratings</h2>
+      <div id="reviewsList">
+        <div style="text-align:center;padding:2.5rem;color:var(--text-3);">
+          <i class="fa-solid fa-star" style="font-size:1.7rem;margin-bottom:0.8rem;display:block;opacity:0.22;"></i>
+          <p style="font-size:0.84rem;">No reviews yet. Complete jobs to earn your first review.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div class="modal-overlay" id="editModal" onclick="closeEditModal(event)">
+    <div class="modal">
+      <button class="modal-close" onclick="closeEditModal()"><i class="fa-solid fa-xmark"></i></button>
+      <h3><i class="fa-solid fa-pen" style="color:var(--accent);margin-right:8px;"></i>Edit Profile</h3>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="editName" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input id="editLocation" placeholder="e.g. Lajpat Nagar, Delhi">
+      </div>
+      <div class="form-group">
+        <label>Headline</label>
+        <input id="editHeadline" placeholder="Reliable electrician for same-day jobs">
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input id="editPhone" placeholder="+91 98765 43210">
+      </div>
+      <div class="form-group">
+        <label>Availability</label>
+        <select id="editAvailability">
+          <option value="available">Available</option>
+          <option value="busy">Busy</option>
+          <option value="offline">Offline</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Skills (comma-separated)</label>
+        <input id="editSkills" placeholder="Wiring, switch board, fan repair">
+      </div>
+      <div class="form-group">
+        <label>Service Areas (comma-separated)</label>
+        <input id="editServiceAreas" placeholder="Lajpat Nagar, Amar Colony">
+      </div>
+      <div class="form-group">
+        <label>Bio</label>
+        <textarea id="editBio" placeholder="Tell people what kind of jobs you do best"></textarea>
+      </div>
+      <button onclick="saveProfile()" style="width:100%;padding:13px;margin-top:4px;">
+        <i class="fa-solid fa-check"></i> Save Changes
+      </button>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    let user = JSON.parse(localStorage.getItem("user") || "{}");
+    const token = localStorage.getItem("token");
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+    }
+    function formatCurrency(value) { return `₹${Number(value||0).toLocaleString("en-IN")}`; }
+
+    function populateUI() {
+      const name = user.name || "User";
+      document.getElementById("avatarEl").textContent = name.charAt(0).toUpperCase();
+
+      // If user has a profile pic stored
+      if (user.profilePic) {
+        const av = document.getElementById("avatarEl");
+        av.style.backgroundImage = `url(${API}/uploads/profile/${user.profilePic})`;
+        av.style.backgroundSize = "cover";
+        av.style.backgroundPosition = "center";
+        av.textContent = "";
+      }
+
+      document.getElementById("nameEl").textContent = name;
+      document.getElementById("nameDetail").textContent = name;
+      document.getElementById("emailDetail").textContent = user.email || "—";
+      const loc = user.location || "—";
+      document.getElementById("locationDetail").textContent = loc;
+      document.getElementById("locationBadge").textContent = loc.split(",")[0] || loc;
+      document.getElementById("headlineDetail").textContent = user.headline || "—";
+      const avail = user.availabilityStatus || "available";
+      document.getElementById("availabilityDetail").textContent = avail;
+      document.getElementById("availabilityTag").textContent = avail;
+      document.getElementById("phoneDetail").textContent = user.phone || "—";
+      document.getElementById("skillsDetail").textContent = (user.skills||[]).join(", ")||"—";
+      document.getElementById("serviceAreasDetail").textContent = (user.serviceAreas||[]).join(", ")||"—";
+      document.getElementById("bioDetail").textContent = user.bio || "—";
+      document.getElementById("statsMember").textContent = user.createdAt ? new Date(user.createdAt).getFullYear() : "2026";
+    }
+
+    async function loadProfile() {
+      try {
+        const res = await fetch(`${API}/api/me`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) return;
+        const data = await res.json();
+        user = { ...user, ...data };
+        localStorage.setItem("user", JSON.stringify(user));
+        populateUI();
+        document.getElementById("trustScoreEl").textContent = user.trustScore?.toFixed(1) || "0.0";
+        renderReviews(data.reviews || []);
+      } catch {}
+    }
+
+    async function loadStats() {
+      if (!user.id) return;
+      try {
+        const res = await fetch(`${API}/api/stats/${user.id}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById("statsPosted").textContent = data.jobsPosted ?? 0;
+        document.getElementById("statsCompleted").textContent = data.jobsCompleted ?? 0;
+        const rating = data.rating > 0 ? data.rating.toFixed(1) : "—";
+        document.getElementById("statsRating").textContent = rating;
+        document.getElementById("trustScoreEl").textContent = rating !== "—" ? rating : "0.0";
+      } catch {}
+    }
+
+    async function loadMyJobs() {
+      const container = document.getElementById("myJobsList");
+      try {
+        const res = await fetch(`${API}/api/my-jobs`, { headers: { Authorization: `Bearer ${token}` } });
+        const mine = await res.json();
+        if (!mine.length) {
+          container.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--text-3);"><i class="fa-solid fa-briefcase" style="font-size:1.6rem;margin-bottom:0.8rem;display:block;opacity:0.22;"></i><p style="font-size:0.84rem;">You haven't posted any jobs yet.</p></div>`;
+          return;
+        }
+        container.innerHTML = mine.map(j => `
+          <div class="my-job-item" onclick="viewJob('${j._id}')">
+            ${j.image
+              ? `<img src="${API}/uploads/${j.image}" class="my-job-thumb" alt="">`
+              : `<div class="my-job-thumb"><i class="fa-solid fa-briefcase"></i></div>`
+            }
+            <div class="my-job-info">
+              <div class="my-job-title">${escapeHtml(j.title)}</div>
+              <div class="my-job-sub">${formatCurrency(j.price)} · ${escapeHtml(j.location||"")} · <span class="status-chip ${j.status||"open"}" style="padding:1px 7px;font-size:0.6rem;">${escapeHtml((j.status||"open").replaceAll("_"," "))}</span></div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color:var(--text-3);font-size:0.73rem;flex-shrink:0;"></i>
+          </div>
+        `).join("");
+      } catch {}
+    }
+
+    async function loadSavedJobs() {
+      const container = document.getElementById("savedJobsProfileList");
+      try {
+        const res = await fetch(`${API}/api/saved-jobs`, { headers: { Authorization: `Bearer ${token}` } });
+        const jobs = await res.json();
+        if (!jobs.length) {
+          container.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--text-3);"><p style="font-size:0.84rem;">No saved jobs yet.</p></div>`;
+          return;
+        }
+        container.innerHTML = jobs.map(j => `
+          <div class="my-job-item" onclick="viewJob('${j._id}')">
+            <div class="my-job-thumb"><i class="fa-regular fa-heart" style="color:var(--accent);"></i></div>
+            <div class="my-job-info">
+              <div class="my-job-title">${escapeHtml(j.title)}</div>
+              <div class="my-job-sub">${formatCurrency(j.price)} · ${escapeHtml(j.location||"")}</div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color:var(--text-3);font-size:0.73rem;flex-shrink:0;"></i>
+          </div>
+        `).join("");
+      } catch {}
+    }
+
+    async function loadWorkSnapshot() {
+      const container = document.getElementById("profileWorkList");
+      try {
+        const res = await fetch(`${API}/api/my-work`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) return;
+        const data = await res.json();
+        const groups = [
+          { title: "Active", items: data.active || [] },
+          { title: "Applied", items: data.applied || [] },
+          { title: "Completed", items: data.completed || [] },
+          { title: "Paid", items: data.paid || [] },
+        ];
+        container.innerHTML = groups.map(group => `
+          <div style="margin-bottom:1rem;">
+            <div style="font-size:0.71rem;color:var(--text-3);text-transform:uppercase;letter-spacing:0.09em;font-weight:700;margin-bottom:7px;">${group.title}</div>
+            ${group.items.length ? group.items.map(job => `
+              <div class="my-job-item" onclick="viewJob('${job._id}')">
+                <div class="my-job-thumb"><i class="fa-solid fa-briefcase"></i></div>
+                <div class="my-job-info">
+                  <div class="my-job-title">${escapeHtml(job.title)}</div>
+                  <div class="my-job-sub">${formatCurrency(job.price)} · <span class="status-chip ${job.status||"open"}" style="padding:1px 7px;font-size:0.6rem;">${escapeHtml((job.status||"open").replaceAll("_"," "))}</span></div>
+                </div>
+              </div>
+            `).join("") : `<div style="padding:0.3rem 0;color:var(--text-3);font-size:0.8rem;">No ${group.title.toLowerCase()} jobs yet.</div>`}
+          </div>
+        `).join("");
+      } catch {}
+    }
+
+    function renderReviews(reviews) {
+      const container = document.getElementById("reviewsList");
+      if (!container) return;
+      if (!reviews?.length) return;
+      container.innerHTML = reviews.slice().reverse().map(review => `
+        <div class="review-card">
+          <div class="review-stars">${Array.from({length:5},(_,i)=>`<i class="fa-${i<review.rating?"solid":"regular"} fa-star"></i>`).join("")}</div>
+          <div class="review-text">${escapeHtml(review.comment || "Great work.")}</div>
+          <div class="review-meta">${review.role ? escapeHtml(review.role) : "review"} · ${review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ""}</div>
+        </div>
+      `).join("");
+    }
+
+    async function uploadProfilePic(input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) { toastWarn("Max 4 MB for profile photo."); return; }
+      const formData = new FormData();
+      formData.append("profilePic", file);
+      try {
+        const res = await fetch(`${API}/api/me/profile-pic`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok) { toastError(data.message || "Upload failed."); return; }
+        user = { ...user, profilePic: data.profilePic };
+        localStorage.setItem("user", JSON.stringify(user));
+        populateUI();
+        toastSuccess("Profile photo updated!");
+      } catch { toastError("Could not upload photo."); }
+    }
+
+    function viewJob(id) { setCurrentJobContext({ id }); window.location = buildJobUrl(id); }
+
+    function openEditModal() {
+      document.getElementById("editName").value = user.name || "";
+      document.getElementById("editLocation").value = user.location || "";
+      document.getElementById("editHeadline").value = user.headline || "";
+      document.getElementById("editPhone").value = user.phone || "";
+      document.getElementById("editAvailability").value = user.availabilityStatus || "available";
+      document.getElementById("editSkills").value = (user.skills||[]).join(", ");
+      document.getElementById("editServiceAreas").value = (user.serviceAreas||[]).join(", ");
+      document.getElementById("editBio").value = user.bio || "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeEditModal(e) {
+      if (e && e.target !== document.getElementById("editModal")) return;
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    async function saveProfile() {
+      const payload = {
+        name: document.getElementById("editName").value.trim(),
+        location: document.getElementById("editLocation").value.trim(),
+        headline: document.getElementById("editHeadline").value.trim(),
+        phone: document.getElementById("editPhone").value.trim(),
+        availabilityStatus: document.getElementById("editAvailability").value,
+        skills: document.getElementById("editSkills").value.trim(),
+        serviceAreas: document.getElementById("editServiceAreas").value.trim(),
+        bio: document.getElementById("editBio").value.trim(),
+      };
+      if (!payload.name) { toastError("Name is required."); return; }
+
+      const btn = document.querySelector(".modal button[onclick='saveProfile()']");
+      const restore = setButtonLoading(btn, "Saving...");
+      try {
+        const res = await fetch(`${API}/api/me`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) { toastError(data.message || "Update failed."); return; }
+        user = { ...user, ...data.user };
+        localStorage.setItem("user", JSON.stringify(user));
+        populateUI();
+        document.getElementById("editModal").classList.remove("open");
+        toastSuccess("Profile updated!");
+      } catch { toastError("Could not connect to server."); }
+      finally { restore(); }
+    }
+
+    function logout() { clearSession(); window.location = "index.html"; }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const ok = await protectPage();
+      if (!ok) return;
+      populateUI();
+      await Promise.all([loadProfile(), loadStats(), loadMyJobs(), loadSavedJobs(), loadWorkSnapshot()]);
+    });
+  </script>
+</body>
+</html>

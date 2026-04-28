@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskLocal — Sign In</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="progressBar" id="progressBar"></div>
+
+  <div class="authPage">
+
+    <!-- LEFT PANEL -->
+    <div class="authLeft">
+      <div class="deco-grid"></div>
+      <div class="deco-ring"></div>
+      <div class="deco-ring"></div>
+
+      <div class="authLeft-content">
+        <div class="authLeft-logo">
+          <div class="logo-icon"><span class="logo-text-joined">TL</span></div>
+          Task<span style="color:var(--accent)">Local</span>
+        </div>
+
+        <div class="eyebrow">Hyperlocal · Trusted · Fast</div>
+        <h1>Work That<br>Works for You</h1>
+        <p>Find trusted workers nearby or earn money by helping people in your community — all in one platform.</p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <i class="fa-solid fa-shield-halved"></i>
+            Aadhaar-verified users only
+          </div>
+          <div class="feature-item">
+            <i class="fa-solid fa-map-location-dot"></i>
+            Location-based job matching
+          </div>
+          <div class="feature-item">
+            <i class="fa-solid fa-comments"></i>
+            Real-time in-app messaging
+          </div>
+          <div class="feature-item">
+            <i class="fa-solid fa-star"></i>
+            Community trust score system
+          </div>
+        </div>
+
+        <div class="auth-social-proof">
+          <div class="auth-avatars">
+            <div class="av">RK</div>
+            <div class="av">PS</div>
+            <div class="av">AM</div>
+            <div class="av">DJ</div>
+            <div class="av" style="background:var(--accent);">+</div>
+          </div>
+          <div class="auth-social-text">
+            <strong>12,000+</strong> workers already on TaskLocal
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="authRight">
+      <div class="auth-card">
+        <h2 class="auth-title">Welcome back</h2>
+        <p class="auth-sub">Sign in to continue or create a new account</p>
+
+        <div class="authTabs">
+          <button id="loginNav" onclick="showAuthForm('login')" class="activeNav">Sign In</button>
+          <button id="registerNav" onclick="showAuthForm('register')">Register</button>
+        </div>
+
+        <!-- LOGIN -->
+        <div id="loginForm">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input id="loginEmail" type="email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input id="loginPassword" type="password" placeholder="Your password">
+          </div>
+          <button onclick="login()" style="width:100%;margin-top:6px;padding:13px;font-size:0.92rem;">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In
+          </button>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="registerForm" style="display:none">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input id="name" placeholder="Rahul Kumar">
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input id="email" type="email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input id="password" type="password" placeholder="Min. 6 characters">
+          </div>
+          <div class="form-group">
+            <label>Your Area / Locality</label>
+            <input id="location" placeholder="e.g. Lajpat Nagar, Delhi">
+          </div>
+          <button onclick="register()" style="width:100%;margin-top:6px;padding:13px;font-size:0.92rem;">
+            <i class="fa-solid fa-user-plus"></i> Create Account
+          </button>
+
+          <div id="otpSection" style="display:none;margin-top:1.3rem;">
+            <div style="text-align:center;margin-bottom:1rem;">
+              <div style="width:42px;height:42px;background:rgba(0,214,143,0.1);border:1px solid rgba(0,214,143,0.2);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--success);font-size:1.1rem;margin-bottom:9px;">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <p style="font-size:0.81rem;color:var(--text-2);">OTP sent to your email address</p>
+            </div>
+            <div class="form-group">
+              <label>Verification Code</label>
+              <input id="otp" placeholder="Enter 6-digit OTP" style="text-align:center;letter-spacing:0.3em;font-size:1.05rem;font-family:'Syne',sans-serif;font-weight:700;">
+            </div>
+            <button onclick="verifyOtp()" style="width:100%;background:var(--success);padding:13px;">
+              <i class="fa-solid fa-check"></i> Verify & Continue
+            </button>
+          </div>
+        </div>
+
+        <p style="text-align:center;font-size:0.76rem;color:var(--text-3);margin-top:1.4rem;">
+          By continuing you agree to our <a href="#" style="color:var(--accent-2)">Terms</a> and <a href="#" style="color:var(--accent-2)">Privacy Policy</a>
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

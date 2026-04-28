@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Chat — TaskLocal</title>
+  <script>if (!localStorage.getItem("token")) window.location.replace("index.html");</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.socket.io/4.7.0/socket.io.min.js"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo" onclick="window.location='dashboard.html'">
+      <div class="logo-icon"><span class="logo-text-joined">TL</span></div>
+      <div class="logo-text">
+        <span class="tl-name">Task<span>Local</span></span>
+        <span class="tl-tag">Hyperlocal · Verified</span>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="javascript:history.back()">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </a>
+    </div>
+  </nav>
+
+  <div class="chat-wrapper">
+    <div class="card" style="padding:0;overflow:hidden;">
+
+      <!-- CHAT HEADER -->
+      <div style="padding:1.1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg-3);">
+        <div class="chat-avatar" id="chatAvatarEl">?</div>
+        <div class="chat-header-info">
+          <h3 id="chatJobTitle">Job Chat</h3>
+          <div class="online-indicator">Online</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:5px;">
+          <button class="ghost" onclick="goToJob()" style="width:34px;height:34px;padding:0;border-radius:50%;" title="View Job">
+            <i class="fa-solid fa-briefcase" style="font-size:0.78rem;"></i>
+          </button>
+          <button class="ghost" onclick="shareJob()" style="width:34px;height:34px;padding:0;border-radius:50%;" title="Share">
+            <i class="fa-solid fa-share-nodes" style="font-size:0.78rem;"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div style="padding:1.1rem 1.3rem 0;">
+        <div class="chat-box" id="chatBox">
+          <div class="chat-start-msg">
+            <i class="fa-solid fa-lock" style="margin-right:5px;opacity:0.3;"></i>
+            Messages are private to this job
+          </div>
+        </div>
+        <p id="typing"></p>
+      </div>
+
+      <!-- INPUT -->
+      <div style="padding:0.7rem 1.1rem 1.1rem;">
+        <div class="chat-input-row">
+          <button class="chat-attach-btn" onclick="document.getElementById('imageUpload').click()" title="Attach image">
+            <i class="fa-solid fa-paperclip"></i>
+          </button>
+          <input type="file" id="imageUpload" accept="image/*">
+          <input id="message" type="text" placeholder="Type a message...">
+          <button class="chat-send-btn" onclick="sendMessage()">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+        <p id="imgLabel" style="font-size:0.71rem;color:var(--text-3);margin-top:4px;padding-left:4px;display:none;"></p>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/chat.js"></script>
+  <script>
+    const _u = JSON.parse(localStorage.getItem("user") || "{}");
+    const av = document.getElementById("chatAvatarEl");
+    if (av && _u.name) av.textContent = _u.name.charAt(0).toUpperCase();
+
+    const jobTitle = localStorage.getItem("jobTitle");
+    if (jobTitle) document.getElementById("chatJobTitle").textContent = jobTitle;
+
+    function goToJob() {
+      const jobId = getCurrentJobId();
+      if (!jobId) return;
+      window.location = buildJobUrl(jobId);
+    }
+    function shareJob() {
+      const jobId = getCurrentJobId();
+      if (!jobId) return;
+      const url = new URL(buildJobUrl(jobId), window.location.href).href;
+      if (navigator.share) {
+        navigator.share({ title: "TaskLocal Job", url });
+      } else {
+        navigator.clipboard.writeText(url).then(() => toastSuccess("Link copied!"));
+      }
+    }
+  </script>
+</body>
+</html>

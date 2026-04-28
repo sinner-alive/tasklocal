@@ -1,0 +1,8 @@
+// to start mango db 
+brew services start mongodb-community
+
+// to start server 
+npm run dev
+
+// website 
+http://localhost:5001
