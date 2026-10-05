@@ -1,54 +1,66 @@
-# TaskLocal 📍
+# TaskLocal
 
-TaskLocal is a hyperlocal job platform that connects people in the same neighborhood for tasks and services. It includes real-time chat, job posting, and automated notifications.
+TaskLocal is a web platform for local jobs and no-money skill exchange. It now runs only from the local web server at:
 
-## 🚀 Getting Started
-
-Follow these steps to get the project running on your local machine.
-
-### 1. Prerequisites
-- **Node.js** (v18 or higher)
-- **MongoDB** (Running locally or a cloud instance like MongoDB Atlas)
-
-### 2. Clone the Repository
-```bash
-git clone https://github.com/sinner-alive/tasklocal.git
-cd tasklocal
+```text
+http://localhost:5001
 ```
 
-### 3. Backend Setup
-Go to the backend directory and install dependencies:
+The Android/Capacitor/emulator setup has been removed.
+
+## Features
+
+- Real Gmail OTP signup and login.
+- JWT sessions and bcrypt password hashing.
+- Profile photo upload.
+- Job posting with required image and location.
+- AI-style job routing for relevant workers.
+- Search, category filters, urgency filters, and saved jobs.
+- Worker apply flow with poster approval or rejection.
+- Exact job location reveal only after approval.
+- Real-time Socket.IO chat for approved jobs and accepted skill swaps.
+- Skill exchange where users trade skills without money.
+- Previous jobs, saved jobs, completed jobs, ratings, and reviews.
+- Report, block, safety pages, privacy page, and account deletion.
+
+## Run Locally
+
 ```bash
-cd backend
+cd /Users/vinay/Desktop/Tasklocal/backend
 npm install
+npm start
 ```
 
-### 4. Environment Variables
-Create a `.env` file in the `backend` folder and copy the contents from `.env.example`:
-```bash
-cp .env.example .env
-```
-Open the `.env` file and update the following:
-- `MONGODB_URI`: Your MongoDB connection string.
-- `JWT_SECRET`: A secure random string for authentication.
-- `EMAIL_USER` & `EMAIL_PASS`: For email notifications (e.g., Gmail App Password).
+Then open:
 
-### 5. Start the Application
-First, ensure your MongoDB service is running. Then start the server:
-```bash
-# In the backend directory
-npm run dev
+```text
+http://localhost:5001
 ```
 
-The application will be available at: [http://localhost:5001](http://localhost:5001)
+## API URL
 
-## 🛠 Features
-- **Job Posting:** Users can post and browse hyperlocal jobs.
-- **Real-time Chat:** Built with Socket.io for instant communication.
-- **Notifications:** Email alerts for new messages and job updates.
-- **User Profiles:** Manage skills and profile information.
-- **Responsive Design:** Optimized for both mobile and desktop.
+The frontend uses same-origin API calls. In [frontend/config.js](./frontend/config.js), `apiBaseUrl` is intentionally empty:
 
-## 📂 Project Structure
-- `/backend`: Express.js server, Mongoose models, and API routes.
-- `/frontend`: Vanilla JS, CSS, and HTML for the user interface.
+```js
+window.TASKLOCAL_CONFIG = {
+  apiBaseUrl: ""
+};
+```
+
+That means if the page is opened at `http://localhost:5001`, all API calls also go to `http://localhost:5001`.
+
+## Environment
+
+Copy/edit backend environment values in:
+
+```text
+backend/.env
+```
+
+Important local value:
+
+```env
+ALLOWED_ORIGIN=http://localhost:5001
+```
+
+Read [PROJECT_REPORT.md](./PROJECT_REPORT.md) for the full workflow and file-by-file explanation.

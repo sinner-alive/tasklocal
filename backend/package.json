@@ -1,23 +1,20 @@
 {
-  "name": "tasklocal-backend",
-  "version": "2.0.0",
-  "description": "TaskLocal — Hyperlocal job platform",
+  "name": "tasklocal-web",
+  "version": "3.0.0",
+  "description": "TaskLocal local work and skill exchange web platform",
   "main": "server.js",
+  "type": "commonjs",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
-  "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^16.4.5",
     "express": "^5.2.1",
-    "express-rate-limit": "^7.4.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.3.0",
-    "multer": "^1.4.5-lts.1",
-    "nodemailer": "^8.0.2",
+    "nodemailer": "^8.0.7",
     "socket.io": "^4.8.3"
   },
   "devDependencies": {
