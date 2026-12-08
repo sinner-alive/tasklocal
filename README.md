@@ -51,16 +51,16 @@ That means if the page is opened at `http://localhost:5001`, all API calls also 
 
 ## Environment
 
-Copy/edit backend environment values in:
+Create a local environment file from the example before starting the backend:
 
-```text
-backend/.env
+```bash
+cp backend/.env.example backend/.env
 ```
 
-Important local value:
+Set the required values in `backend/.env`. This file is ignored by Git and must
+not be committed. For deployments, configure these values with the hosting
+provider's secret manager instead.
 
-```env
-ALLOWED_ORIGIN=http://localhost:5001
-```
+The local origin should be `http://localhost:5001`.
 
 Read [PROJECT_REPORT.md](./PROJECT_REPORT.md) for the full workflow and file-by-file explanation.
